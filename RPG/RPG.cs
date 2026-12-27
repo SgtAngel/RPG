@@ -83,7 +83,7 @@ public class RPG : Core
             Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "temperature_map.png")
         );
 
-        GameScene.Tiles = RegionGenerator.Instance.Generate(Tiles.RegionTypes.Grasslands, 1000, new Vector2(WorldSize / 2, WorldSize / 2));
+        GameScene.Tiles = RegionGenerator.Instance.Generate(Tiles.RegionTypes.Grasslands, 100, new Vector2(WorldSize / 2, WorldSize / 2));
 
         ChangeScene(GameScene);
     }
