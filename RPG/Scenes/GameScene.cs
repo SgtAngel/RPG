@@ -35,7 +35,9 @@ public class GameScene : Scene
     private int XCullingMax { get; set; }
     private int YCullingMin { get; set; }
     private int YCullingMax { get; set; }
-    private float ScrollSpeed { get; set; } = 2f;
+    private float ScrollSpeed { get; set; } = 1f;
+    private float CurrentScrollX { get; set; } = 0f;
+    private float CurrentScrollY { get; set; } = 0f;
     private readonly Dictionary<LandscapeTypes, string> RegionNames = [];
 
     /* 
@@ -43,22 +45,23 @@ public class GameScene : Scene
      * # NOTE: Center Camera for now #
      * ###############################
      */
-    private Vector2 CameraPosition { get; set; }
+    private Rectangle Camera;
 
     public GameScene()
     {
         TileSize = 32;
-        XCullingMin = -(int)(TileSizeDouble * Scale);
-        XCullingMax = (int)(TileSizeDouble * Scale) + Core.Graphics.PreferredBackBufferWidth;
-        YCullingMin = -(int)(TileSizeDouble * Scale);
-        YCullingMax = (int)(TileSizeDouble * Scale) + Core.Graphics.PreferredBackBufferHeight;
+        int scaledCulling = (int)Math.Max(TileSizeDouble * Scale, TileSizeDouble);
+        XCullingMin = -scaledCulling;
+        XCullingMax = scaledCulling + Core.Graphics.PreferredBackBufferWidth;
+        YCullingMin = -scaledCulling;
+        YCullingMax = scaledCulling + Core.Graphics.PreferredBackBufferHeight;
     }
 
     public new void Initialize()
     {
         Texture = new(Core.GraphicsDevice, 1, 1);
         Texture.SetData([Color.White]);
-        CameraPosition = new(RPG.WorldSize * 0.5f - (Core.Graphics.PreferredBackBufferWidth / TileSize / Scale / 2), RPG.WorldSize * 0.5f - (Core.Graphics.PreferredBackBufferHeight / TileSize / Scale / 2));
+        Camera = new(new((int)(RPG.WorldSize * 0.5), (int)(RPG.WorldSize * 0.5)), AdjustCameraSize());
     }
 
     public override void LoadContent()
@@ -82,18 +85,39 @@ public class GameScene : Scene
     public override void Update(GameTime gameTime)
     {
         if (Core.Input.Keyboard.IsKeyDown(Keys.Down))
-            CameraPosition += new Vector2(0, ScrollSpeed);
+            CurrentScrollY += ScrollSpeed;
         if (Core.Input.Keyboard.IsKeyDown(Keys.Up))
-            CameraPosition += new Vector2(0, -ScrollSpeed);
-        if (Core.Input.Keyboard.IsKeyDown(Keys.Left))
-            CameraPosition += new Vector2(-ScrollSpeed, 0);
-        if (Core.Input.Keyboard.IsKeyDown(Keys.Right))
-            CameraPosition += new Vector2(ScrollSpeed, 0);
+            CurrentScrollY -= ScrollSpeed;
 
-        if (Core.Input.Mouse.ScrollWheelDelta > 0)
-            Scale = Math.Min(Scale + 0.1f, 2);
-        else if (Core.Input.Mouse.ScrollWheelDelta < 0)
-            Scale = Math.Max(Scale - 0.1f, 0.1f);
+        if (Math.Abs(CurrentScrollY) >= 1)
+        {
+            int tmp = (int)CurrentScrollY;
+            Camera.Y += tmp;
+            CurrentScrollY -= tmp;
+        }
+
+        if (Core.Input.Keyboard.IsKeyDown(Keys.Left))
+            CurrentScrollX -= ScrollSpeed;
+        if (Core.Input.Keyboard.IsKeyDown(Keys.Right))
+            CurrentScrollX += ScrollSpeed;
+
+        if (Math.Abs(CurrentScrollX) >= 1)
+        {
+            int tmp = (int)CurrentScrollX;
+            Camera.X += tmp;
+            CurrentScrollX -= tmp;
+        }
+
+        if (Core.Input.Mouse.ScrollWheelDelta != 0)
+        {
+            var cameraCenter = Camera.Center;
+            if (Core.Input.Mouse.ScrollWheelDelta > 0)
+                Scale = Math.Min(Scale + 0.1f, 2);
+            else if (Core.Input.Mouse.ScrollWheelDelta < 0)
+                Scale = Math.Max(Scale - 0.1f, 0.1f);
+            Camera.Size = AdjustCameraSize();
+            Camera.Location = new(cameraCenter.X - (int)(Camera.Size.X * 0.5), cameraCenter.Y - (int)(Camera.Size.Y * 0.5));
+        }
     }
 
     public override void Draw(GameTime gameTime)
@@ -103,7 +127,7 @@ public class GameScene : Scene
         foreach (LandscapeTile tile in Tiles.Cast<LandscapeTile>())
         {
             var scaledPosition = tile.OddRPosition;
-            scaledPosition -= CameraPosition;
+            scaledPosition -= Camera.Location.ToVector2();
             scaledPosition *= Scale * TileSize;
             scaledPosition.Y *= 0.75f;
             if (((int)tile.OddRPosition.Y & 1) == 1)
@@ -120,4 +144,6 @@ public class GameScene : Scene
         }
         Core.SpriteBatch.End();
     }
+
+    private Point AdjustCameraSize() => new((int)(Core.Graphics.PreferredBackBufferWidth / TileSize / Scale), (int)(Core.Graphics.PreferredBackBufferHeight / TileSize / Scale));
 }
