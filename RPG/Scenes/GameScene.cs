@@ -73,6 +73,7 @@ public class GameScene : Scene
         RegionNames.Add(LandscapeTypes.Plains, "grass");
         RegionNames.Add(LandscapeTypes.Hills, "dry-grass");
         RegionNames.Add(LandscapeTypes.Steppes, "dry-grass");
+        RegionNames.Add(LandscapeTypes.Beach, "sand");
         RegionNames.Add(LandscapeTypes.Desert, "sand");
         RegionNames.Add(LandscapeTypes.Badlands, "badland");
         RegionNames.Add(LandscapeTypes.Savannah, "badland");

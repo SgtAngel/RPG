@@ -45,6 +45,9 @@ public class RegionGenerator : GeneratorBase<RegionTypes, LandscapeTile>
             { 0, new() {
                 { 0, LandscapeTypes.Sea }
             }},
+            { 109, new() {
+                {0, LandscapeTypes.Beach },
+            }},
             { 110, new() {
                 {0, LandscapeTypes.Badlands },
                 {85, LandscapeTypes.Plains},
