@@ -101,17 +101,6 @@ public class RegionGenerator : GeneratorBase<RegionTypes, LandscapeTile>
 
     public override List<LandscapeTile> Generate(RegionTypes type, int size, Vector2 origin)
     {
-        // var landscapes = AvailableLandscapes(type);
-        // var cumulative = 0;
-        // foreach (var landscape in landscapes)
-        // {
-        //     landscapes[landscape.Key] = cumulative;
-        //     cumulative += landscape.Value;
-        // }
-
-        // var index = RandomInt(0, cumulative);
-        // var landscapeType = landscapes.Last(landscape => landscape.Value <= index).Key;
-
         List<LandscapeTile> tiles = [];
 
         for (int r = size * -1; r < size; r++)
