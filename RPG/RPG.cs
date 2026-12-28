@@ -29,7 +29,7 @@ public class RPG : Core
     {
         // TODO: Add your initialization logic here
 
-        GameScene = new();
+        GameScene = new(this);
         base.Initialize();
         GameScene.Initialize();
     }

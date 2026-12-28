@@ -47,8 +47,11 @@ public class GameScene : Scene
      */
     private Rectangle Camera;
 
-    public GameScene()
+    private Game Game { get; set; }
+
+    public GameScene(Game game)
     {
+        Game = game;
         TileSize = 32;
         int scaledCulling = (int)Math.Max(TileSizeDouble * Scale, TileSizeDouble);
         XCullingMin = -scaledCulling;
@@ -84,40 +87,10 @@ public class GameScene : Scene
 
     public override void Update(GameTime gameTime)
     {
-        if (Core.Input.Keyboard.IsKeyDown(Keys.Down))
-            CurrentScrollY += ScrollSpeed;
-        if (Core.Input.Keyboard.IsKeyDown(Keys.Up))
-            CurrentScrollY -= ScrollSpeed;
-
-        if (Math.Abs(CurrentScrollY) >= 1)
-        {
-            int tmp = (int)CurrentScrollY;
-            Camera.Y += tmp;
-            CurrentScrollY -= tmp;
-        }
-
-        if (Core.Input.Keyboard.IsKeyDown(Keys.Left))
-            CurrentScrollX -= ScrollSpeed;
-        if (Core.Input.Keyboard.IsKeyDown(Keys.Right))
-            CurrentScrollX += ScrollSpeed;
-
-        if (Math.Abs(CurrentScrollX) >= 1)
-        {
-            int tmp = (int)CurrentScrollX;
-            Camera.X += tmp;
-            CurrentScrollX -= tmp;
-        }
-
-        if (Core.Input.Mouse.ScrollWheelDelta != 0)
-        {
-            var cameraCenter = Camera.Center;
-            if (Core.Input.Mouse.ScrollWheelDelta > 0)
-                Scale = Math.Min(Scale + 0.1f, 2);
-            else if (Core.Input.Mouse.ScrollWheelDelta < 0)
-                Scale = Math.Max(Scale - 0.1f, 0.1f);
-            Camera.Size = AdjustCameraSize();
-            Camera.Location = new(cameraCenter.X - (int)(Camera.Size.X * 0.5), cameraCenter.Y - (int)(Camera.Size.Y * 0.5));
-        }
+        if (Core.Input.GamePads.Any(gp => gp.IsButtonDown(Buttons.Back)))
+            Game.Exit();
+        ProcessScroll();
+        ProcessZoom();
     }
 
     public override void Draw(GameTime gameTime)
@@ -146,4 +119,61 @@ public class GameScene : Scene
     }
 
     private Point AdjustCameraSize() => new((int)(Core.Graphics.PreferredBackBufferWidth / TileSize / Scale), (int)(Core.Graphics.PreferredBackBufferHeight / TileSize / Scale));
+
+    private void ProcessScroll()
+    {
+        if (Core.Input.Keyboard.IsKeyDown(Keys.Down))
+            CurrentScrollY += ScrollSpeed;
+        else if (Core.Input.GamePads.Any(gp => gp.IsButtonDown(Buttons.LeftThumbstickDown)))
+            CurrentScrollY += ScrollSpeed * -Core.Input.GamePads.Sum(gp => gp.LeftThumbStick.Y);
+
+        if (Core.Input.Keyboard.IsKeyDown(Keys.Up))
+            CurrentScrollY -= ScrollSpeed;
+        else if (Core.Input.GamePads.Any(gp => gp.IsButtonDown(Buttons.LeftThumbstickUp)))
+            CurrentScrollY += ScrollSpeed * -Core.Input.GamePads.Sum(gp => gp.LeftThumbStick.Y);
+
+        if (Math.Abs(CurrentScrollY) >= 1)
+        {
+            int tmp = (int)CurrentScrollY;
+            Camera.Y += tmp;
+            CurrentScrollY -= tmp;
+        }
+
+        if (Core.Input.Keyboard.IsKeyDown(Keys.Left))
+            CurrentScrollX -= ScrollSpeed;
+        else if (Core.Input.GamePads.Any(gp => gp.IsButtonDown(Buttons.LeftThumbstickLeft)))
+            CurrentScrollX += ScrollSpeed * Core.Input.GamePads.Sum(gp => gp.LeftThumbStick.X);
+
+        if (Core.Input.Keyboard.IsKeyDown(Keys.Right))
+            CurrentScrollX += ScrollSpeed;
+        else if (Core.Input.GamePads.Any(gp => gp.IsButtonDown(Buttons.LeftThumbstickRight)))
+            CurrentScrollX += ScrollSpeed * Core.Input.GamePads.Sum(gp => gp.LeftThumbStick.X);
+
+        if (Math.Abs(CurrentScrollX) >= 1)
+        {
+            int tmp = (int)CurrentScrollX;
+            Camera.X += tmp;
+            CurrentScrollX -= tmp;
+        }
+    }
+
+    private void ProcessZoom()
+    {
+        if (Core.Input.Mouse.ScrollWheelDelta == 0
+         && !Core.Input.GamePads.Any(gp => gp.IsButtonDown(Buttons.LeftTrigger)) && !Core.Input.GamePads.Any(gp => gp.IsButtonDown(Buttons.RightTrigger)))
+            return;
+
+        var cameraCenter = Camera.Center;
+        if (Core.Input.Mouse.ScrollWheelDelta > 0)
+            Scale = Math.Min(Scale + 0.1f, 2);
+        else if (Core.Input.Mouse.ScrollWheelDelta < 0)
+            Scale = Math.Max(Scale - 0.1f, 0.1f);
+        else if (Core.Input.GamePads.Any(gp => gp.IsButtonDown(Buttons.RightTrigger)))
+            Scale = Math.Min(Scale + 0.01f, 2);
+        else if (Core.Input.GamePads.Any(gp => gp.IsButtonDown(Buttons.LeftTrigger)))
+            Scale = Math.Max(Scale - 0.01f, 0.1f);
+
+        Camera.Size = AdjustCameraSize();
+        Camera.Location = new(cameraCenter.X - (int)(Camera.Size.X * 0.5), cameraCenter.Y - (int)(Camera.Size.Y * 0.5));
+    }
 }
