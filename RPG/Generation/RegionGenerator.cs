@@ -7,7 +7,7 @@ using RPG.Tiles;
 
 namespace RPG.Generation;
 
-public class RegionGenerator : GeneratorBase<RegionTypes, LandscapeTile>
+public class RegionGenerator : GeneratorBase<LandscapeTile>
 {
     public static readonly RegionGenerator Instance = new();
 
@@ -87,7 +87,7 @@ public class RegionGenerator : GeneratorBase<RegionTypes, LandscapeTile>
             .Value;
     }
 
-    public override List<LandscapeTile> Generate(RegionTypes type, int size, Vector2 origin)
+    public override List<LandscapeTile> Generate(int size, Vector2 origin)
     {
         List<LandscapeTile> tiles = [];
         var position = Tile.ToAxial(origin);
