@@ -11,23 +11,6 @@ public class RegionGenerator : GeneratorBase<RegionTypes, LandscapeTile>
 {
     public static readonly RegionGenerator Instance = new();
 
-    private static Dictionary<LandscapeTypes, int> AvailableLandscapes(RegionTypes regionType) => regionType switch
-    {
-        // RegionTypes.Badlands => new() { { LandscapeTypes.Badlands, 100 }, { LandscapeTypes.Plateau, 30 }, { LandscapeTypes.Desert, 20 }, { LandscapeTypes.Steppes, 20 }, { LandscapeTypes.Volcano, 10 }, { LandscapeTypes.Beach, 10 }, { LandscapeTypes.Sea, 5 } },
-        // RegionTypes.Desert => [LandscapeTypes.Desert, LandscapeTypes.Badlands, LandscapeTypes.Beach, LandscapeTypes.Sea],
-        // RegionTypes.Woodlands => [LandscapeTypes.Forest, LandscapeTypes.Hills, LandscapeTypes.Plains, LandscapeTypes.Swamp, LandscapeTypes.Marsh, LandscapeTypes.Jungle, LandscapeTypes.Lake, LandscapeTypes.Beach, LandscapeTypes.Sea],
-        // RegionTypes.Highlands => [LandscapeTypes.Hills, LandscapeTypes.Mountains, LandscapeTypes.Plains, LandscapeTypes.Lake, LandscapeTypes.Sea, LandscapeTypes.Forest],
-        // RegionTypes.Jungle => [LandscapeTypes.Jungle, LandscapeTypes.Forest, LandscapeTypes.Swamp, LandscapeTypes.Marsh, LandscapeTypes.Lake, LandscapeTypes.Beach, LandscapeTypes.Sea, LandscapeTypes.Plateau],
-        // RegionTypes.Mountains => [LandscapeTypes.Mountains, LandscapeTypes.Hills, LandscapeTypes.Glacier, LandscapeTypes.Lake, LandscapeTypes.Forest, LandscapeTypes.Plateau, LandscapeTypes.Volcano],
-        RegionTypes.Grasslands => new() { { LandscapeTypes.Plains, 100 }, { LandscapeTypes.Hills, 100 }, { LandscapeTypes.Forest, 50 }, { LandscapeTypes.Lake, 10 }, { LandscapeTypes.Marsh, 10 }, { LandscapeTypes.Steppes, 100 }, { LandscapeTypes.Beach, 5 }, { LandscapeTypes.Sea, 5 } },
-        // RegionTypes.Savannah => [LandscapeTypes.Savannah, LandscapeTypes.Hills, LandscapeTypes.Jungle, LandscapeTypes.Lake, LandscapeTypes.Plateau, LandscapeTypes.Steppes, LandscapeTypes.Beach, LandscapeTypes.Sea],
-        // RegionTypes.Sea => [LandscapeTypes.Beach, LandscapeTypes.Sea, LandscapeTypes.Volcano],
-        // RegionTypes.Steppes => [LandscapeTypes.Steppes, LandscapeTypes.Plateau, LandscapeTypes.Savannah, LandscapeTypes.Beach, LandscapeTypes.Sea, LandscapeTypes.Volcano],
-        // RegionTypes.Wetlands => [LandscapeTypes.Marsh, LandscapeTypes.Forest, LandscapeTypes.Jungle, LandscapeTypes.Lake, LandscapeTypes.Plains, LandscapeTypes.Beach, LandscapeTypes.Sea, LandscapeTypes.Swamp],
-        // RegionTypes.Volcano => [LandscapeTypes.Badlands, LandscapeTypes.Desert, LandscapeTypes.Hills, LandscapeTypes.Mountains, LandscapeTypes.Plateau, LandscapeTypes.Volcano],
-        _ => []
-    };
-
     private static SortedDictionary<int, SortedDictionary<int, SortedDictionary<int, LandscapeTypes>>> ClimateMap { get; set; } = new(){
         { 0, new() {
             { 0, new() {
