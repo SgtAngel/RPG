@@ -85,20 +85,38 @@ public class RegionGenerator : GeneratorBase<RegionTypes, LandscapeTile>
     public override List<LandscapeTile> Generate(RegionTypes type, int size, Vector2 origin)
     {
         List<LandscapeTile> tiles = [];
+        var position = Tile.ToAxial(origin);
+        Vector2 axialOrigin = position;
 
-        for (int r = size * -1; r < size; r++)
-            for (int q = size * -1; q <= size; q++)
+        AddTileAt(origin, tiles);
+
+        var directions = DirectionsHexPointTop.Values.Append(DirectionsHexPointTop.First().Value);
+
+        for (int currentDistance = 1; currentDistance <= size; currentDistance++)
+        {
+            foreach (var direction in directions)
             {
-                var position = Tile.ToOddR(q, r) + origin;
-#pragma warning disable CA1416 // Validate platform compatibility
-                int elevation = Math.Abs(HeightMap.GetPixel((int)position.X, (int)position.Y).R - 255);
-                int moisture = Math.Abs(MoistureMap.GetPixel((int)position.X, (int)position.Y).R - 255);
-                int temperature = Math.Abs(TemperatureMap.GetPixel((int)position.X, (int)position.Y).R - 255);
-#pragma warning restore CA1416 // Validate platform compatibility
-
-                tiles.Add(new LandscapeTile(Tile.ToAxial(position), GetLandscapeType(temperature, elevation, moisture), elevation, moisture, temperature));
+                var candidate = direction + position;
+                while (Tile.HexAxialDistance(axialOrigin, candidate) == currentDistance)
+                {
+                    position = candidate;
+                    AddTileAt(Tile.ToOddR(position), tiles);
+                    candidate = direction + position;
+                }
             }
+        }
 
         return tiles;
+    }
+
+    private static void AddTileAt(Vector2 position, List<LandscapeTile> tiles)
+    {
+#pragma warning disable CA1416 // Validate platform compatibility
+        int elevation = Math.Abs(HeightMap.GetPixel((int)position.X, (int)position.Y).R - 255);
+        int moisture = Math.Abs(MoistureMap.GetPixel((int)position.X, (int)position.Y).R - 255);
+        int temperature = Math.Abs(TemperatureMap.GetPixel((int)position.X, (int)position.Y).R - 255);
+#pragma warning restore CA1416 // Validate platform compatibility
+
+        tiles.Add(new LandscapeTile(Tile.ToAxial(position), GetLandscapeType(temperature, elevation, moisture), elevation, moisture, temperature));
     }
 }
