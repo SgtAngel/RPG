@@ -9,6 +9,7 @@ using MonoGameLibrary.Generator;
 using MonoGameLibrary.Graphics;
 using MonoGameLibrary.Scenes;
 using RPG.Tiles;
+using RPG.UI;
 
 namespace RPG.Scenes;
 
@@ -49,6 +50,8 @@ public class GameScene : Scene
 
     private Game Game { get; set; }
 
+    private Panel InfoPanel { get; set; }
+
     public GameScene(Game game)
     {
         Game = game;
@@ -58,6 +61,7 @@ public class GameScene : Scene
         XCullingMax = scaledCulling + Core.Graphics.PreferredBackBufferWidth;
         YCullingMin = -scaledCulling;
         YCullingMax = scaledCulling + Core.Graphics.PreferredBackBufferHeight;
+        InfoPanel = new(new(20, 20, 200, 200), "Info Panel");
     }
 
     public new void Initialize()
@@ -65,6 +69,7 @@ public class GameScene : Scene
         Texture = new(Core.GraphicsDevice, 1, 1);
         Texture.SetData([Color.White]);
         Camera = new(new((int)(RPG.WorldSize * 0.5), (int)(RPG.WorldSize * 0.5)), AdjustCameraSize());
+        InfoPanel.Initialize();
     }
 
     public override void LoadContent()
@@ -93,6 +98,7 @@ public class GameScene : Scene
             Game.Exit();
         ProcessScroll();
         ProcessZoom();
+        InfoPanel.Update(gameTime);
     }
 
     public override void Draw(GameTime gameTime)
@@ -117,6 +123,7 @@ public class GameScene : Scene
                 continue;
             TextureAtlas.GetRegion(RegionNames[tile.LandscapeType]).Draw(Core.SpriteBatch, scaledPosition, Color.White, 0f, Vector2.Zero, Scale, SpriteEffects.None, 0f);
         }
+        InfoPanel.Draw(Core.SpriteBatch);
         Core.SpriteBatch.End();
     }
 
@@ -124,6 +131,7 @@ public class GameScene : Scene
 
     private void ProcessScroll()
     {
+        var updated = false;
         if (Core.Input.Keyboard.IsKeyDown(Keys.Down))
             CurrentScrollY += ScrollSpeed;
         else if (Core.Input.GamePads.Any(gp => gp.IsButtonDown(Buttons.LeftThumbstickDown)))
@@ -139,6 +147,7 @@ public class GameScene : Scene
             int tmp = (int)CurrentScrollY;
             Camera.Y += tmp;
             CurrentScrollY -= tmp;
+            updated |= true;
         }
 
         if (Core.Input.Keyboard.IsKeyDown(Keys.Left))
@@ -156,7 +165,11 @@ public class GameScene : Scene
             int tmp = (int)CurrentScrollX;
             Camera.X += tmp;
             CurrentScrollX -= tmp;
+            updated |= true;
         }
+
+        if (updated)
+            UpdateInfoPanel();
     }
 
     private void ProcessZoom()
@@ -166,16 +179,27 @@ public class GameScene : Scene
             return;
 
         var cameraCenter = Camera.Center;
+        var scale = Scale;
         if (Core.Input.Mouse.ScrollWheelDelta > 0)
-            Scale = Math.Min(Scale + 0.1f, 2);
+            scale = Math.Min(scale + 0.1f, 2);
         else if (Core.Input.Mouse.ScrollWheelDelta < 0)
-            Scale = Math.Max(Scale - 0.1f, 0.1f);
+            scale = Math.Max(scale - 0.1f, 0.1f);
         else if (Core.Input.GamePads.Any(gp => gp.IsButtonDown(Buttons.RightTrigger)))
-            Scale = Math.Min(Scale + 0.01f, 2);
+            scale = Math.Min(scale + 0.01f, 2);
         else if (Core.Input.GamePads.Any(gp => gp.IsButtonDown(Buttons.LeftTrigger)))
-            Scale = Math.Max(Scale - 0.01f, 0.1f);
+            scale = Math.Max(scale - 0.01f, 0.1f);
 
-        Camera.Size = AdjustCameraSize();
-        Camera.Location = new(cameraCenter.X - (int)(Camera.Size.X * 0.5), cameraCenter.Y - (int)(Camera.Size.Y * 0.5));
+        if (scale != Scale)
+        {
+            Scale = scale;
+            Camera.Size = AdjustCameraSize();
+            Camera.Location = new(cameraCenter.X - (int)(Camera.Size.X * 0.5), cameraCenter.Y - (int)(Camera.Size.Y * 0.5));
+            UpdateInfoPanel();
+        }
+    }
+
+    private void UpdateInfoPanel()
+    {
+        InfoPanel.SetInfoText(Camera.ToString());
     }
 }
