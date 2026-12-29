@@ -49,6 +49,7 @@ public class LandscapeTile(Vector2 axialPosition, LandscapeTypes landscapeType, 
         LandscapeTypes.Volcano => 20,
         LandscapeTypes.Icedesert => 20,
         LandscapeTypes.ShallowWater => 30,
+        LandscapeTypes.Tundra => 20,
         _ => throw new NotImplementedException($"MovementCost not implemented for '{landscapeType}'")
     };
     public List<TerrainTile> AreaTiles { get; private set; } = [];
