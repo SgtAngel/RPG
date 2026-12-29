@@ -28,14 +28,19 @@ public class RegionGenerator : GeneratorBase<RegionTypes, LandscapeTile>
             { 0, new() {
                 { 0, LandscapeTypes.Sea }
             }},
+            { 108, new() {
+                {0, LandscapeTypes.ShallowWater},
+            }},
             { 109, new() {
                 {0, LandscapeTypes.Beach },
+                {159, LandscapeTypes.ShallowWater},
             }},
             { 110, new() {
                 {0, LandscapeTypes.Badlands },
                 {85, LandscapeTypes.Plains},
                 {127, LandscapeTypes.Swamp},
-                {170, LandscapeTypes.Lake},
+                {159, LandscapeTypes.ShallowWater},
+                {160, LandscapeTypes.Lake}
             }},
             { 168, new(){
                 {0, LandscapeTypes.Badlands},

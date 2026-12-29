@@ -79,6 +79,7 @@ public class GameScene : Scene
         RegionNames.Add(LandscapeTypes.Savannah, "badland");
         RegionNames.Add(LandscapeTypes.Sea, "water");
         RegionNames.Add(LandscapeTypes.Lake, "water");
+        RegionNames.Add(LandscapeTypes.ShallowWater, "shallow-water");
         RegionNames.Add(LandscapeTypes.Tundra, "earth");
         RegionNames.Add(LandscapeTypes.Mountains, "rock");
         RegionNames.Add(LandscapeTypes.Icedesert, "snow");

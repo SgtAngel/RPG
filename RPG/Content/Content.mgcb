@@ -42,7 +42,7 @@
 /processorParam:Version=3.8.5.1
 /build:graphics/tiles/bad.png
 
-#begin graphics/tiles/drygrass.png
+#begin graphics/tiles/dry_grass.png
 /importer:TextureImporter
 /processor:TextureProcessor
 /processorParam:ColorKeyColor=255,0,255,255
@@ -53,7 +53,7 @@
 /processorParam:MakeSquare=False
 /processorParam:TextureFormat=Color
 /processorParam:Version=3.8.5.1
-/build:graphics/tiles/drygrass.png
+/build:graphics/tiles/dry_grass.png
 
 #begin graphics/tiles/earth.png
 /importer:TextureImporter
@@ -106,6 +106,19 @@
 /processorParam:TextureFormat=Color
 /processorParam:Version=3.8.5.1
 /build:graphics/tiles/sand.png
+
+#begin graphics/tiles/shallow_water.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyColor=255,0,255,255
+/processorParam:ColorKeyEnabled=True
+/processorParam:GenerateMipmaps=False
+/processorParam:PremultiplyAlpha=True
+/processorParam:ResizeToPowerOfTwo=False
+/processorParam:MakeSquare=False
+/processorParam:TextureFormat=Color
+/processorParam:Version=3.8.5.1
+/build:graphics/tiles/shallow_water.png
 
 #begin graphics/tiles/snow.png
 /importer:TextureImporter

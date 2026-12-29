@@ -12,5 +12,6 @@
         <Region name="swamp" x="96" y="32" width="32" height="32" />
         <Region name="volcano" x="0" y="64" width="32" height="32" />
         <Region name="water" x="32" y="64" width="32" height="32" />
+        <Region name="shallow-water" x="64" y="64" width="32" height="32" />
     </Regions>
   </TextureAtlas>

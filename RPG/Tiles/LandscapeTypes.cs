@@ -20,5 +20,6 @@ public enum LandscapeTypes
     Savannah,
     Beach,
     Icedesert,
-    Tundra
+    Tundra,
+    ShallowWater
 }
